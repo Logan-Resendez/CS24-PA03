@@ -118,19 +118,30 @@ double NeuralNetwork::contribute(int nodeId, const double& y, const double& p) {
     double outgoingContribution = 0;
     NodeInfo* currNode = nodes.at(nodeId);
 
-    if(contributions.find(nodeId) != contributions.end()) {
+    if (contributions.find(nodeId) != contributions.end()) {
         return contributions.at(nodeId);
     }
-
     if (adjacencyList.at(nodeId).empty()) {
         outgoingContribution = -1 * ((y - p) / (p * (1 - p)));
     } else {
-        for(auto& pair : adjacencyList.at(nodeId)) {
+        for (auto& pair : adjacencyList.at(nodeId)) {
             incomingContribution = contribute(pair.first, y, p);
             visitContributeNeighbor(pair.second, incomingContribution, outgoingContribution);
         }
     }
-    visitContributeNode(nodeId, outgoingContribution);
+
+    bool isInput = false;
+    for (int id : inputNodeIds) {
+        if (id == nodeId) {
+            isInput = true;
+            break;
+        }
+    }
+
+    if (!isInput) {
+        visitContributeNode(nodeId, outgoingContribution);
+    }
+
     contributions[nodeId] = outgoingContribution;
 
     return outgoingContribution;
